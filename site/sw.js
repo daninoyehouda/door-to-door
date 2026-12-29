@@ -1,4 +1,4 @@
-const V='d2d-4',F=['/','/index.html','/app.css','/app.js','/work.js','/plans.js','/vendor/supabase.js','/vendor/maplibre-gl.js','/vendor/maplibre-gl.css','/vendor/rtl.js','/icon.svg'];
+const V='d2d-5',F=['/','/index.html','/app.css','/app.js','/work.js','/plans.js','/vendor/supabase.js','/vendor/maplibre-gl.js','/vendor/maplibre-gl.css','/vendor/rtl.js','/icon.svg'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(F)))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin)return;
