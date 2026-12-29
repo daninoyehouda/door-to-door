@@ -1,0 +1,6 @@
+.netlify
+node_modules
+tools/
+clients.json
+log.json
+*import*.sql

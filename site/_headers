@@ -1,0 +1,8 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Robots-Tag: noindex
+  Permissions-Policy: geolocation=(self), camera=(self), microphone=()
+/sw.js
+  Cache-Control: no-cache
