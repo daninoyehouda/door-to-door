@@ -44,12 +44,13 @@ const gc=()=>D.business[0].settings?.gc||{},gName=c=>{const d=D.door_now.find(x=
 async function toGoogle(c){const g=gc();if(!g.url||!c.phone||c._new)return false;c.google_synced_at=null;try{const r=await(await fetch(g.url,{method:'POST',body:JSON.stringify({key:g.key,id:c.google_id||'',name:gName(c),phone:c.phone,email:c.email||'',address:where(c),note:c.note||''})})).json();if(!r.ok)throw new Error(r.error);c.google_id=r.id;c.google_synced_at=new Date().toISOString();save('customer',{id:c.id,google_id:c.google_id,google_synced_at:c.google_synced_at},'update');return true}catch(e){toGoogle.why=e.message;return false}}
 let gBusy=false;async function googleRest(){const g=gc();if(gBusy||!g.url||!navigator.onLine)return;gBusy=true;try{for(const c of D.customer.filter(c=>!c.google_synced_at&&!c.archived_at&&!c._new&&c.phone&&c.created_at&&at(c.created_at)>=at(g.since)).slice(0,10))if(!await toGoogle(c))break}finally{gBusy=false}}
 setInterval(()=>{if(D&&user)googleRest()},60000);
-const gScript=k=>`// Door to door: saves customers in your Google Contacts
+const gScript=k=>`// Door to door: saves customers in your Google Contacts, and a daily copy in your Google Drive
 const KEY = '${k}';
 function doPost(e) {
   try {
     const c = JSON.parse(e.postData.contents);
     if (c.key !== KEY) return out({ ok: false, error: 'Wrong key' });
+    if (c.backup) return out(backup(c.backup, c.data));
     const FIELDS = 'metadata,names,phoneNumbers,emailAddresses';
     const tail = n => String(n || '').replace(/\\D/g, '').slice(-9);
     const last = tail(c.phone);
@@ -80,10 +81,21 @@ function doPost(e) {
     return out({ ok: true, id: People.People.createContact(person).resourceName });
   } catch (x) { return out({ ok: false, error: String(x.message || x) }); }
 }
+function backup(name, data) {
+  const FOLDER = 'Door to door backups', it = DriveApp.getFoldersByName(FOLDER);
+  const dir = it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER);
+  const old = dir.getFilesByName(name + '.json');
+  const file = dir.createFile(name + '.json', data, 'application/json');
+  while (old.hasNext()) { const f = old.next(); if (f.getId() !== file.getId()) f.setTrashed(true); }
+  const all = [], fs = dir.getFiles();
+  while (fs.hasNext()) { const f = fs.next(); if (/^\\d{4}-\\d\\d-\\d\\d\\.json$/.test(f.getName())) all.push(f); }
+  all.sort((a, b) => a.getName() < b.getName() ? 1 : -1).slice(30).forEach(f => f.setTrashed(true));
+  return { ok: true };
+}
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function test() { People.People.searchContacts({ query: 'a', readMask: 'names' }); }
+function test() { DriveApp.getRootFolder(); People.People.searchContacts({ query: 'a', readMask: 'names' }); }
 `;
-function googleSheet(){const g=gc(),key=g.key||[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');open(`<form id="fgc">${head('Google Contacts')}<p>${g.url?`Connected since ${dm(g.since)}. New customers are saved in your Google Contacts.`:'Do this once, on a computer. New customers then go to your Google Contacts by themselves.'}</p><button type="button" class="btn" id="g-copy">1. Copy the script</button><p class="dim s">2. Open script.google.com, start a new project and paste it over everything.<br>3. Next to Services tap +, choose People API, Add.<br>4. Choose the function "test", press Run, and allow access.<br>5. Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone. Then copy the web app URL.</p><label>6. Paste the URL here<input id="g-url" type="url" required value="${esc(g.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label><p class="dim s">The script holds a secret key. Do not share it.</p><button class="btn p">Save and test</button></form>`);
+function googleSheet(){const g=gc(),key=g.key||[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');open(`<form id="fgc">${head('Google Contacts')}<p>${g.url?`Connected since ${dm(g.since)}. New customers are saved in your Google Contacts.`:'Do this once, on a computer. New customers then go to your Google Contacts by themselves, and a backup goes to your Google Drive every day.'}</p><button type="button" class="btn" id="g-copy">1. Copy the script</button><p class="dim s">2. Open script.google.com, start a new project and paste it over everything.<br>3. Next to Services tap +, choose People API, Add.<br>4. Choose the function "test", press Run, and allow access.<br>5. Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone. Then copy the web app URL.</p><label>6. Paste the URL here<input id="g-url" type="url" required value="${esc(g.url)}" placeholder="https://script.google.com/macros/s/…/exec"></label><p class="dim s">The script holds a secret key. Do not share it.</p><button class="btn p">Save and test</button></form>`);
   const keep=o=>{const s=structuredClone(D.business[0].settings||{});s.gc={...s.gc,...o};D.business[0].settings=s;save('business',{id:B(),settings:s},'update')};
   $('#g-copy').onclick=()=>{if(!gc().key)keep({key});copy(gScript(key))};
   $('#fgc').onsubmit=async e=>{e.preventDefault();const u=$('#g-url').value.trim(),b=$('#fgc .btn.p');if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))return toast('The URL must start with https://script.google.com and end with /exec');b.disabled=true;b.textContent='Testing…';let why='';try{const r=await(await fetch(u,{method:'POST',body:JSON.stringify({key:key+'x'})})).json();if(r.error!='Wrong key')why=r.error||'unexpected answer'}catch{why='no answer. Check that access is set to Anyone'}
