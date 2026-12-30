@@ -85,3 +85,4 @@ dialog{background:var(--sheet);border-radius:32px 32px 0 0}dialog::backdrop{back
 html,body,dialog,button,a,input,select,textarea,label,summary,.it,.stp{touch-action:manipulation}
 .lang{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:23px;padding:4px}.lang button{min-height:44px;border-radius:20px;font-size:15px;font-weight:500;color:var(--dim)}.lang button[aria-pressed=true]{background:var(--act);color:#06262c}
 #j-msgs{display:grid;gap:14px}.li select.rg{flex:none;padding-inline:12px 30px}
+.gsetup{display:grid;gap:14px}details.gsetup{display:block}details.gsetup>:not(summary){margin-bottom:14px}
