@@ -89,3 +89,6 @@ html,body,dialog,button,a,input,select,textarea,label,summary,.it,.stp{touch-act
 #q-bld{grid-template-columns:repeat(4,1fr)}
 a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .qv{display:grid;gap:10px;padding:6px 0 14px}.qv+.qv{border-top:1px solid var(--line);padding-top:12px}#q-msg,#d-m{line-height:1.45;resize:vertical;overflow:hidden}
+.fl{display:grid;grid-template-columns:62px 62px 1fr auto 44px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.fl b{font-weight:500;font-size:15px}.fl .fn input{padding:0 6px;text-align:center}.fl .btn.ico{width:44px;min-width:44px;padding:0}.fl .stp output{min-width:22px;text-align:center}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ask{font-weight:600;color:var(--act)}.who{display:grid;gap:10px;padding:4px 0 10px}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.sv{position:sticky;bottom:0;padding:12px 0;background:var(--sheet);display:grid}.card-k{margin-bottom:14px}
+#bot:has(.cut){display:grid}#bot .row{flex-wrap:nowrap}#bot .row .btn{box-shadow:0 2px 10px #0a3a4226}
