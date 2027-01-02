@@ -1,2 +1,4 @@
 [build]
   publish = "site"
+  # the app lives on Cloudflare now: no more builds here
+  ignore = "exit 0"

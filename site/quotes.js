@@ -28,3 +28,10 @@ async function editQuote(id){const q=chain(D.quote.find(x=>x.id==id))[0],c=cu(q.
 const jobOf=q=>{const ids=chain(q).map(x=>x.id);return D.job_money.find(j=>ids.includes(j.quote_id)&&['penciled','booked'].includes(j.status))};
 document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.qedit)editQuote(d.qedit)});
 const grow=t=>{t.style.height='auto';t.style.height=Math.max(120,t.scrollHeight+4)+'px'};
+
+/* a quote is sent only when the owner says so: opening WhatsApp is not sending */
+function isSent(id){const q=D.quote.find(x=>x.id==id);if(!q||q.status!='draft')return;q.status='sent';q.sent_at=new Date().toISOString();save('quote',{id,status:'sent',sent_at:q.sent_at},'update');LS.set('d2d2',D)}
+function askSent(id){const q=D.quote.find(x=>x.id==id),c=cu(q.customer_id);open(`<div class="in">${head('Did you send it?')}<p dir="auto">${esc(sn(c))}, ${money(q.deposit_price??q.door_price,q.currency)}</p><button class="btn p" id="as-y">Yes, it is sent</button><button class="btn" id="as-n">Not yet</button><p class="dim s">If not, the quote waits on Today, so you do not forget it.</p></div>`);$('#as-y').onclick=()=>{isSent(id);shut();toast('Quote sent')};$('#as-n').onclick=()=>{shut();toast('It waits on Today')}}
+const unsent=()=>D.quote.filter(q=>q.status=='draft'&&chain(q)[0]==q&&!cu(q.customer_id)?.archived_at&&cu(q.customer_id)&&Date.now()-at(q.created_at)<30*864e5);
+const unsentCard=()=>{const l=unsent();return l.length?`<div class="box"><div class="row"><b class="g">Quotes not sent yet</b><span class="dim s">${l.length}</span></div>${l.map(q=>`<div class="li"><span class="g"><b dir="auto">${esc(sn(cu(q.customer_id)))}</b><br><span class="dim s">${amt(q.deposit_price??q.door_price,q.currency)}, ${dm(q.created_at)}</span></span><button class="btn" data-sentq="${q.id}">Sent</button><button class="btn p" data-qpdf="${q.id}">Send</button></div>`).join('')}</div>`:''};
+document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.sentq){isSent(d.sentq);draw();toast('Marked as sent')}});
